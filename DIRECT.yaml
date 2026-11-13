@@ -28,3 +28,7 @@ payload:
   - DOMAIN-SUFFIX,netlea.com
   # 龙岗公安服务
   - DOMAIN-SUFFIX,lggafw.com
+  # Blog
+  - DOMAIN-SUFFIX,pc528.net
+  - DOMAIN-SUFFIX,pc521.net
+  - DOMAIN-SUFFIX,sysin.org
