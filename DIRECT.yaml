@@ -32,3 +32,5 @@ payload:
   - DOMAIN-SUFFIX,pc528.net
   - DOMAIN-SUFFIX,pc521.net
   - DOMAIN-SUFFIX,sysin.org
+  # Scene
+  - DOMAIN-SUFFIX,omarea.com
