@@ -2,7 +2,7 @@ name: Sync External Assets
 
 on:
   schedule:
-    - cron: '0 12 * * 1'
+    - cron: '0 12 1 * *'
   workflow_dispatch:
 
 env:
@@ -24,7 +24,35 @@ jobs:
         run: |
           find . -mindepth 1 -maxdepth 1 ! -name ".git" -exec rm -rf {} +
 
-      - name: Download mihomo smart core
+      - name: Download mihomo smart amd64 core
+        run: |
+          API="https://api.github.com/repos/vernesong/mihomo/releases"
+          ASSET_REGEX="^mihomo-linux-amd64-v3-alpha-smart-.*\\.gz$"
+
+          alpha_url=$(
+            curl -sfL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              "$API" \
+            | jq -r --arg regex "$ASSET_REGEX" '
+                .[]
+                | select(.prerelease == true)
+                | .assets[]
+                | select(.name | test($regex))
+                | .browser_download_url
+              ' \
+            | head -n 1
+          )
+
+          if [[ -z "$alpha_url" ]]; then
+            echo "❌ 未找到 mihomo-linux-amd64-v3-alpha-smart" >&2
+            exit 1
+          fi
+
+          echo "下载链接：$alpha_url"
+          curl -sfL -o mihomo-linux-amd64-v3-alpha-smart.gz "$alpha_url"
+
+      - name: Download mihomo smart arm64 core
         run: |
           API="https://api.github.com/repos/vernesong/mihomo/releases"
           ASSET_REGEX="^mihomo-linux-arm64-alpha-smart-.*\\.gz$"
@@ -50,9 +78,9 @@ jobs:
           fi
 
           echo "下载链接：$alpha_url"
-          curl -sfL -o mihomo-smart.gz "$alpha_url"
+          curl -sfL -o mihomo-linux-arm64-alpha-smart.gz "$alpha_url"
 
-      - name: Download mihomo latest core
+      - name: Download mihomo latest arm64 core
         run: |
           API="https://api.github.com/repos/MetaCubeX/mihomo/releases/latest"
           ASSET_REGEX="^mihomo-linux-arm64-.*\\.gz$"
@@ -76,7 +104,7 @@ jobs:
           fi
 
           echo "下载链接：$latest_url"
-          curl -sfL -o mihomo-latest.gz $latest_url
+          curl -sfL -o mihomo-linux-arm64-latest.gz  $latest_url
 
       - name: Download Zashboard
         run: |
